@@ -1,0 +1,43 @@
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Random;
+
+public class CrearDatasetSalarios {
+    public static void main(String[] args) {
+        final int N = 1000;
+        String[] rangos = {"assistant", "associate", "full"};
+        Random rand = new Random();
+
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter("salarios.txt"))) {
+            for (int i = 1; i <= N; i++) {
+                String nombre = "Nombre" + i;
+                String apellido = "Apellido" + i;
+
+                // Elegir rango aleatorio
+                String rango = rangos[rand.nextInt(rangos.length)];
+
+                // Generar salario según rango
+                double salario = switch (rango) {
+                    case "assistant" -> randomDouble(rand, 50000, 80000);
+                    case "associate" -> randomDouble(rand, 60000, 110000);
+                    default -> randomDouble(rand, 75000, 130000); // full
+                };
+
+                // Escribir línea con 2 decimales
+                bw.write(nombre + " " + apellido + " " + rango + " " + String.format("%.2f", salario));
+                bw.newLine();
+            }
+
+            System.out.println("Archivo 'salarios.txt' creado con " + N + " lineas.");
+        } catch (IOException e) {
+            System.err.println("Error al crear el archivo: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // Genera un double uniforme en [min, max]
+    private static double randomDouble(Random rand, double min, double max) {
+        return min + (max - min) * rand.nextDouble();
+    }
+}
